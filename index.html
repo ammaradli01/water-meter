@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Water meter reading</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0067a8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Water Meter"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1620);--ink:light-dark(#10202c,#e8f0f5);--mut:light-dark(#50626f,#9fb2bf);--line:light-dark(#d5dde2,#263845);--soft:light-dark(#eef3f5,#13232f);--main:light-dark(#0067a8,#07517f);--act:light-dark(#0067a8,#63b9ee);--brass:light-dark(#8f5b00,#f0b84a);--bad:light-dark(#b3261e,#ff9d92);--badbg:light-dark(#fdecea,#3a1a18);--ok:light-dark(#16703c,#71d49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.go{background:var(--main);color:#fff;border-color:var(--main)}.wrap{max-width:1120px;margin:auto;padding-inline:16px}.mut{color:var(--mut)}.bad{color:var(--bad)}.okc{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--main);color:#fff}header .wrap{padding-block:12px 0}header h1{font-size:25px}header .top{justify-content:space-between}
+header select{background:#ffffff22;color:#fff;border-color:#ffffff66}header option{color:#10202c;background:#fff}
+#sync{font-size:14px;margin:4px 0 6px}nav{display:flex;gap:4px}nav a{flex:1;max-width:150px;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:11px 4px;border-radius:8px 8px 0 0}nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:18px 48px}
+</style>
+<style>#login{max-width:360px;margin:12vh auto;padding:16px;display:grid;gap:12px}#login input{font-size:26px;text-align:center;letter-spacing:.2em;height:58px}</style>
+<form id="login"><h1 style="font-size:32px">Water meter reading</h1><p style="margin:0" id="lmsg" role="status">Opening…</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" hidden><button class="go" id="lgo" hidden>Sign in</button></form>
+<div id="app" hidden><header><div class="wrap"><div class="row top"><h1>Water meter reading</h1><div class="row"><select id="period" aria-label="Month"></select><select id="who" aria-label="Read by"><option value="">Read by…</option></select><button id="out" style="background:none;border-color:#ffffff66">Sign out</button></div></div>
+<p id="sync" role="status">Loading units…</p>
+<nav><a href="#read" data-v="read">Read</a><a href="#floors" data-v="floors">Floors</a><a href="#review" data-v="review">Review</a><a href="#export" data-v="export">Export</a></nav></div></header>
+<main class="wrap">
+<style>
+#v-read{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:18px 40px;align-items:start}
+.pick{display:grid;grid-template-columns:40px 1fr 40px auto;gap:8px;margin-bottom:12px}.pick button{padding:0}
+.unit{display:flex;justify-content:space-between;gap:12px;align-items:end}.unit .big{font-size:40px}.unit p{margin:0;font-size:14px;text-align:right}
+.own{margin:2px 0 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dial{background:linear-gradient(#d9a441,#a87416);border-radius:16px;padding:9px}.face{background:#f7f9f8;color:#14212b;border-radius:10px;padding:11px 12px;display:grid;justify-items:center;gap:7px}
+.drums{display:flex;gap:4px;align-items:center;font-size:20px;font-weight:600}.drums b{width:46px;height:58px;border-radius:5px;background:linear-gradient(#000,#33383c 28%,#33383c 72%,#000);color:#fff;display:grid;place-items:center;font:700 40px/1 "Barlow Semi Condensed",sans-serif}.drums b.e{color:#ffffff40}
+.calc{display:flex;justify-content:space-between;width:100%;font-size:15px}.calc b{font-size:18px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 7px}.keys button{height:52px;font-size:24px;background:var(--soft)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:7px}.quick button{padding:4px;font-size:14px;line-height:1.15}#save{width:100%;height:54px;font-size:18px}
+.warn{background:var(--badbg);border-radius:10px;padding:14px;margin:12px 0}.warn p{margin:4px 0 10px}.warn label{display:grid;gap:3px;font-size:14px;margin-bottom:8px}.warn .row button{flex:1 1 auto}
+#list{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#list th{font-size:14px;color:var(--mut);font-weight:500}#list td,#list th{padding:0 6px;height:38px;text-align:right;border-bottom:1px solid var(--line)}#list td:first-child,#list th:first-child{text-align:left}#list tr[aria-current]{background:var(--soft)}#list button{border:0;background:none;padding:0;min-height:38px;color:var(--act)}
+#toast{position:fixed;inset:8px 16px auto;margin:auto;max-width:430px;background:#10202c;color:#fff;border-radius:10px;padding:6px 6px 6px 14px;justify-content:space-between;z-index:5}#toast button{background:none;border-color:#ffffff66}
+@media(max-width:760px){#v-read{grid-template-columns:minmax(0,1fr)}main{padding-top:12px}}
+</style>
+<section id="v-read">
+<div><div class="pick"><button id="fprev" aria-label="Previous floor">‹</button><select id="floor" aria-label="Floor"></select><button id="fnext" aria-label="Next floor">›</button><button id="scan" class="go" style="padding:0 14px">Scan QR</button></div>
+<div class="unit"><span class="big" id="uno">–</span><p><span class="mut">Meter no.</span><br><b id="umet">–</b></p></div><p class="own mut" id="uown">&nbsp;</p>
+<div class="dial"><div class="face"><div class="drums" id="drums" role="img"></div><div class="calc"><span><span id="plab">Last</span> <b id="prev">–</b></span><span>Usage <b id="use">–</b></span></div></div></div>
+<div id="edit" class="row" style="margin-top:10px;justify-content:space-between" hidden><span id="etxt" style="flex:1 1 180px"></span><button id="del">Clear reading</button></div><div id="warn"></div>
+<div id="pad"><div class="keys" id="keys"></div><div class="quick"><button id="same">Same as last</button><button id="noacc">Cannot read</button><button id="swap">Meter replaced</button></div><button id="save" class="go">Save and next</button></div></div>
+<div><h2 id="ltitle" style="font-size:22px;margin-bottom:6px"></h2><table id="list"><thead><tr><th>Unit</th><th>Last</th><th>Now</th><th>Usage</th></tr></thead><tbody></tbody></table></div>
+</section>
+<style>
+.tot{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.tot .big{font-size:46px}#find{width:100%;margin:14px 0}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 26px}.fb{position:relative;overflow:hidden;height:64px;text-align:left;display:flex;justify-content:space-between;align-items:center;isolation:isolate;background:var(--soft)}.fb i{position:absolute;inset:auto auto 0 0;height:7px;background:var(--act);z-index:-1}.fb .big{font-size:22px}
+</style>
+<section id="v-floors" hidden><div class="tot"><span class="big" id="done"></span><span class="mut" id="donet"></span></div><input id="find" type="search" placeholder="Find a unit, meter no. or owner" aria-label="Find a unit, meter number or owner"><div id="found"></div><div id="floors"></div></section>
+<style>
+.fil{margin:14px 0}.fil button[aria-pressed=true]{background:var(--main);color:#fff}
+.it{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:4px 14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.it .big{font-size:20px}.it p{margin:0}.it input{width:92px}.it label{font-size:14px}
+@media(max-width:600px){.it{grid-template-columns:1fr auto}.it p{grid-column:1/-1;grid-row:2}.it .row{grid-column:1/-1}}
+.nov{margin-top:38px}
+</style>
+<section id="v-review" hidden><div class="tot"><span class="big" id="rtot"></span><span class="mut" id="rsub"></span></div><div class="row fil" id="fil"></div><div id="rlist"></div>
+<div class="nov"><h2 id="ntitle"></h2><p class="mut">From the workbook as given. These affect the November usage only; December starts from the November reading.</p><div id="nlist"></div></div></section>
+<section id="v-export" hidden><h2 style="font-size:32px" id="etitle"></h2><p id="esub" class="mut"></p><div class="row"><button class="go" id="xl">Download Excel</button><button id="cp">Copy unit and reading</button></div><p id="emsg" role="status"></p>
+<p>The Excel keeps your two sheets, Blok A and Blok B, with columns A to H in the same order. Usage, read by, time read and items to check are added after them.</p></section>
+</main></div><style>#cam{position:fixed;inset:0;background:#0b1620;color:#fff;z-index:4;display:grid;grid-template-rows:1fr auto;justify-items:center}#cam .v{position:relative;width:100%;height:100%;overflow:hidden}#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cam i{position:absolute;inset:50% auto auto 50%;width:min(62vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #f0b84a;border-radius:14px;box-shadow:0 0 0 999px #0009}#cam .b{padding:14px 16px 20px;width:100%;max-width:460px;text-align:center}#cam p{margin:0 0 10px;min-height:24px;font-weight:600}#cam button,#cam label{flex:1;display:grid;place-items:center;min-height:50px;border-radius:8px;background:#fff;color:#10202c;font-weight:600;cursor:pointer}#cam label:focus-within{outline:3px solid #f0b84a}#cam input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}</style>
+<div id="cam" role="dialog" aria-label="Scan meter QR" hidden><div class="v"><video id="vid" muted playsinline autoplay></video><i></i></div><div class="b"><p id="cmsg" role="status"></p><div class="row"><label id="shotl">Take a photo instead<input id="shot" type="file" accept="image/*" capture="environment"></label><button id="cx">Close</button></div></div></div>
+<div id="toast" class="row" hidden><span></span><button>Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],lab=p=>MN[p.slice(5)-1]+'-'+p.slice(2,4);
+const step=(p,n)=>{const d=new Date(+p.slice(0,4),p.slice(5)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const FIRST='2026-12',HIGH=20,VHIGH=40;
+let U=[],F=[],by={},S={recs:{},pend:{},who:'',floor:'A-05',period:''},cur=null,typed='',mode='',filt='check',me=null,V='read',flushing=false,undo=null,fresh=false,tt,online=false;
+const LK=()=>'wm-'+me.name,keep=()=>{try{localStorage[LK()]=JSON.stringify(S)}catch(e){}};
+const API='https://script.google.com/macros/s/AKfycbyYubfN-IGLSQa4_-_LeZOg-ng2AhAEddrvnjqTot2VCo-X0K3YlvrGGPhwb8Cj40DZ/exec';
+const call=async(a,d)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,t:me?.token||'',d:d?JSON.stringify(d):''}),signal:c.signal});const o=JSON.parse(await r.text());if(o.error==='AUTH')ask('Sign in again to continue. Your readings are kept.');if(o.error)throw o;return o}finally{clearTimeout(t)}};
+const now=new Date();let last=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');if(last<FIRST)last=FIRST;
+const months=[];for(let p=FIRST;p<=last;p=step(p,1))months.push(p);S.period=last;
+const rec=(u,p=S.period)=>S.recs[p]?.[u.u];
+const val=(u,p)=>p==='2026-10'?u.oct:p==='2026-11'?u.nov:rec(u,p)?.r??null;
+const prev=(u,p=S.period)=>{for(let q=step(p,-1);q>='2026-10';q=step(q,-1)){const v=val(u,q);if(v!=null)return v}return null};
+const meter=(u,p=S.period)=>{for(let q=p;q>=FIRST;q=step(q,-1)){const m=rec(u,q)?.nm;if(m)return m}return u.m};
+const swapped=u=>/bacaan baru/i.test(u.note);
+function usage(u,p=S.period,x=rec(u,p)){if(p<FIRST){if(p==='2026-11'&&swapped(u))return u.nov;const d=u.nov-u.oct;return p==='2026-11'&&d>=0?d:null}if(!x)return null;if(x.bill!=null)return x.bill;if(x.r==null)return null;const a=prev(u,p);if(x.st==='new')return x.fin>=a?x.fin+x.r-(x.ini||0)-a:null;return x.r>=a?x.r-a:null}
+function odd(u,x,p=S.period){if(!x||x.r==null)return'';const a=prev(u,p),d=usage(u,p,{...x,bill:null}),l=usage(u,step(p,-1))||0;
+ if(x.st==='new')return d==null?'low':'';if(x.r<a)return'low';if(d>=VHIGH||(d>=HIGH&&d>2*l))return'high';if(d===0&&l>=10)return'stop';return''}
+function why(u,x){const o=odd(u,x),w=[];if(x.st==='na')w.push('Could not be read');if(x.st==='new')w.push('Meter replaced'+(x.nm?', new no. '+x.nm:'')+': old '+x.fin+' + new '+x.r+' = total '+(x.fin+x.r)+'; next month counts from '+x.r);if(o==='low')w.push('Lower than last reading ('+prev(u)+')');if(o==='high')w.push('High usage; last month '+(usage(u,step(S.period,-1))??'not known'));if(o==='stop')w.push('No usage, but last month was '+usage(u,step(S.period,-1))+' m³');if(x.why)w.push(x.why);return w.join('. ')}
+const units=f=>F.find(x=>x.k===f)?.a||[];
+const needs=(u,x=rec(u))=>x&&!x.set&&(x.st!=='ok'||odd(u,x)||x.why);
+function put(u,x,p=S.period){const old=rec(u,p);(S.recs[p]??={});if(x)S.recs[p][u.u]=x;else delete S.recs[p][u.u];S.pend[p+'|'+u.u]=Date.now();keep();flush();status();return old}
+function status(){const n=Object.keys(S.pend).length;$('sync').textContent=!online&&n?'No connection. '+n+' kept on this phone, will send later':n?'Sending '+n+'…':'All readings saved'}
+async function flush(){if(!me||flushing)return;flushing=true;let ok=true;try{for(let ks;(ks=Object.keys(S.pend).slice(0,50)).length;){const t=ks.map(k=>S.pend[k]),o=await call('save',{items:ks.map(k=>{const[p,u]=k.split('|');return{p,u,x:S.recs[p]?.[u]||null}})});ks.forEach((k,i)=>{if(S.pend[k]===t[i])delete S.pend[k]});online=true;keep();status();if(o.rejected.length)toast('Not accepted: '+o.rejected.map(k=>k.split('|')[1]).join(', ')+'. Already settled by admin.',1)}}catch(e){ok=false;online=false}flushing=false;status();if(!ok&&me)setTimeout(flush,15000)}
+addEventListener('online',flush);
+function merge(recs,before){for(const k of new Set([...before,...Object.keys(S.pend)])){const[p,u]=k.split('|'),x=S.recs[p]?.[u];if(x)(recs[p]??={})[u]=x;else if(recs[p])delete recs[p][u]}S.recs=recs;keep()}
+async function pull(){if(!me||document.hidden)return;const b=Object.keys(S.pend);try{const o=await call('pull');online=true;merge(o.recs,b);status();view(true)}catch(e){}}
+setInterval(pull,45000);
+/* reader */
+function open(u,t=''){cur=u;S.floor=u.b+'-'+u.f;keep();const x=rec(u);typed=t||(x?.r!=null?String(x.r):'');mode='';fresh=!!x&&!t;read()}
+function face(){const u=cur,a=prev(u),s=typed;$('drums').innerHTML=s.padStart(5,' ').split('').map(c=>c===' '?'<b class="e">0</b>':`<b>${c}</b>`).join('')+'&nbsp;m³';$('drums').setAttribute('aria-label',s?'Reading '+s:'No reading yet');const d=s===''?null:+s-a;$('use').textContent=d==null?'–':d;$('use').style.color=d<0||odd(u,{r:+s,st:'ok'})==='high'&&s?'#b3261e':'#14212b';$('save').disabled=s===''}
+function read(){const u=cur;if(!u)return;$('floor').value=S.floor;$('uno').textContent=u.u;$('umet').textContent=meter(u);$('uown').textContent=u.o.replace(/\n/g,', ')+(u.note==='PRV'||/bocor/i.test(u.note)?' · '+u.note:'');$('plab').textContent='Last';$('prev').textContent=prev(u);$('same').textContent='Same as last ('+prev(u)+')';{const x=rec(u);$('edit').hidden=!x;$('etxt').textContent=x?'Read by '+x.by+', '+x.at+'. Type the correct number to change it.':'';$('save').textContent=x?'Save change':'Save and next'}face();warn();list()}
+function list(){const a=units(S.floor),n=a.filter(u=>rec(u)).length;$('ltitle').textContent='Floor '+S.floor+': '+n+' of '+a.length+' read';$('list').tBodies[0].innerHTML=a.map(u=>{const x=rec(u),d=usage(u);return`<tr ${u===cur?'aria-current="true"':''}><td><button data-u="${esc(u.u)}">${esc(u.u)}</button></td><td>${prev(u)}</td><td>${x?x.r==null?'no access':'<b>'+esc(x.r)+'</b>':''}</td><td class="${x&&needs(u,x)?'bad':''}">${x?x.r==null?'':d==null?'check':esc(d):''}</td></tr>`}).join('')}
+function warn(){const w=$('warn');$('pad').hidden=!!mode;if(!mode){w.innerHTML='';return}const a=prev(cur);let h='';
+ if(mode==='who')h='<h3>Who is reading?</h3><p>Your name is saved with each reading.</p><div class="row">'+[...names,'Others'].map(n=>`<button data-who="${n}">${n}</button>`).join('')+'</div>';
+ else if(mode==='na')h='<h3>Why can it not be read?</h3><p></p><div class="row">'+['Meter blocked or locked','Display not clear','Meter damaged','Meter missing'].map(r=>`<button data-na="${r}">${r}</button>`).join('')+'<button data-x>Back</button></div>';
+ else if(mode==='new')h=`<h3>Meter replaced</h3><p>First reading only: old reading + new reading = total. Next month: next reading − this first reading.</p><label>Old meter reading (change it if the old meter moved after last month)<input id="fin" inputmode="numeric" value="${a}"></label><label>New meter, first reading<input id="nr" inputmode="numeric" value="${esc(typed)}"></label><label>New meter no.<input id="nm" autocomplete="off"></label><p id="ntot" style="font-size:18px;font-weight:600"></p><p id="nerr" class="bad" role="alert"></p><div class="row"><button data-new class="go">Save and next</button><button data-x>Back</button></div>`;
+ else{const d=+typed-a;h=(mode==='low'?`<h3>${esc(typed)} is lower than last month (${a})</h3><p>Look at the meter again. If the number is right, choose the reason.</p>`:`<h3>Usage of ${d} m³ is much higher than usual</h3><p>Last month: ${usage(cur,step(S.period,-1))??'not known'}. Look at the meter again. If the number is right, choose the reason.</p>`)+'<div class="row"><button class="go" data-x>Type again</button>'+(mode==='low'?'<button data-swap>Meter replaced</button><button data-why="Last reading looks wrong">Last reading was wrong</button>':'<button data-why="Leak seen">Leak seen</button>')+'<button data-why="Checked twice">Checked twice, it is right</button></div>'}
+ w.innerHTML='<div class="warn" role="alert">'+h+'</div>';if(mode==='new')tot()}
+function tot(){const f=$('fin').value.trim(),n=$('nr').value.trim(),a=prev(cur);$('ntot').textContent=/^\d+$/.test(f)&&/^\d+$/.test(n)?`${+f} + ${+n} = total ${+f+ +n}. Usage this month: ${+f+ +n} − ${a} = ${+f+ +n-a} m³`:''}
+$('warn').oninput=()=>mode==='new'&&tot();
+function commit(x){if(!S.who){pendX=x;mode='who';warn();return}const d=new Date(),z=n=>String(n).padStart(2,'0');x={...x,by:S.who,at:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};const u=cur,old=put(u,x);undo=()=>{put(u,old);open(u)};toast(u.u+(x.r==null?' marked as not read':' saved: '+x.r));
+ if(scanOn){done=u.u;open(u);scan();return}
+ const a=units(S.floor),i=a.indexOf(u),n=a.slice(i+1).find(v=>!rec(v))||a.find(v=>!rec(v));if(n)open(n);else{const j=F.findIndex(f=>f.k===S.floor),g=[...F.slice(j+1),...F.slice(0,j)].find(f=>f.a.some(v=>!rec(v)));if(g){open(g.a.find(v=>!rec(v)));toast('Floor finished. Now on '+g.k)}else{open(u);toast('All units are done')}}}
+let pendX=null;
+function save(){if(typed==='')return;const x={r:+typed,st:'ok'},o=odd(cur,x);if(o==='low'||o==='high'){mode=o;warn()}else commit(x)}
+function toast(t,no){const e=$('toast');e.lastElementChild.hidden=!!no;e.firstElementChild.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)}
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;hideCam();done='';undo?.();undo=null};
+const key=k=>{if(fresh&&k!=='⌫')typed='';fresh=false;if(k==='C')typed='';else if(k==='⌫')typed=typed.slice(0,-1);else if(typed.length<5)typed=(typed+k).replace(/^0+(?=\d)/,'');face()};
+$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button data-k="${k}" ${k==='C'?'aria-label="Clear"':k==='⌫'?'aria-label="Delete"':''}>${k}</button>`).join('');
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(k&&cur)key(k)};
+addEventListener('keydown',e=>{if($('v-read').hidden||mode||!cur||/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')save()});
+$('del').onclick=()=>{const u=cur,old=put(u,null);undo=()=>{put(u,old);open(u)};open(u);toast(u.u+' cleared')};$('save').onclick=save;$('same').onclick=()=>cur&&(typed=String(prev(cur)),save());$('noacc').onclick=()=>{mode='na';warn()};$('swap').onclick=()=>{mode='new';warn()};
+$('warn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('x'in d){mode='';warn()}else if(d.who){S.who=$('who').value=d.who;keep();mode='';const x=pendX;pendX=null;commit(x)}else if('swap'in d){mode='new';warn()}else if(d.na)commit({r:null,st:'na',why:d.na});else if(d.why)commit({r:+typed,st:'ok',why:d.why});
+ else if('new'in d){const g=i=>$(i).value.trim(),n=['fin','nr'].map(g);if(n.some(v=>!/^\d{1,5}$/.test(v)))return $('nerr').textContent='Enter whole numbers for both readings.';if(+n[0]<prev(cur))return $('nerr').textContent='The old meter cannot end below its last reading ('+prev(cur)+').';commit({r:+n[1],st:'new',fin:+n[0],nm:g('nm').toUpperCase()})}};
+$('list').onclick=e=>{const u=by[e.target.dataset.u];if(u){open(u);scrollTo({top:0})}};
+const goF=k=>{const a=units(k);open(a.find(u=>!rec(u))||a[0])};
+$('floor').onchange=e=>goF(e.target.value);const mv=n=>goF(F[(F.findIndex(f=>f.k===S.floor)+n+F.length)%F.length].k);$('fprev').onclick=()=>mv(-1);$('fnext').onclick=()=>mv(1);
+/* scanner: the QR holds the unit number only */
+let names=[],scanOn=false,stream=null,done='',camT=0,cv=document.createElement('canvas');
+const qrlib=()=>window.jsQR?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=r;s.onerror=j;document.head.append(s)});
+const unitOf=t=>{const m=String(t).toUpperCase().match(/[A-Z]-[0-9A-Z]+-[0-9A-Z]+/);return m&&by[m[0]]};
+function decode(src,w,h,max){const k=Math.min(1,max/Math.max(w,h));cv.width=w*k;cv.height=h*k;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(src,0,0,cv.width,cv.height);const d=c.getImageData(0,0,cv.width,cv.height);return window.jsQR(d.data,d.width,d.height)?.data}
+function camOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null}
+function hideCam(){clearTimeout(camT);$('cam').hidden=true}
+function got(t){const u=unitOf(t);if(!u){$('cmsg').textContent='This QR is not a unit in the list: '+String(t).slice(0,40);return false}if(u.u===done){$('cmsg').textContent=u.u+' is saved. Move to the next meter.';return false}hideCam();scanOn=true;navigator.vibrate?.(60);if(V!=='read')go('read');open(u);$('v-read').scrollIntoView();return true}
+function tick(){clearTimeout(camT);if($('cam').hidden)return;const v=$('vid');if(stream&&v.videoWidth&&window.jsQR){const box=v.getBoundingClientRect(),f=$('cam').querySelector('i').getBoundingClientRect(),z=Math.max(box.width/v.videoWidth,box.height/v.videoHeight),n=Math.min(f.width*1.15/z,v.videoWidth,v.videoHeight),c=document.createElement('canvas');c.width=c.height=Math.min(n,480);c.getContext('2d').drawImage(v,(v.videoWidth-n)/2,(v.videoHeight-n)/2,n,n,0,0,c.width,c.height);const t=decode(c,c.width,c.height,480);if(t&&got(t))return}camT=setTimeout(tick,130)}
+async function scan(){$('cam').hidden=false;$('cmsg').textContent=stream?'Point at the next meter QR.':'Opening the camera…';try{await qrlib()}catch(e){$('cmsg').textContent='The scanner did not load. Check the connection.';return}
+ if(!stream)try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});if($('cam').hidden){s.getTracks().forEach(t=>t.stop());return}stream=s;$('vid').srcObject=s;await $('vid').play();$('cmsg').textContent='Point at the meter QR.'}catch(e){$('cmsg').textContent='The camera is not available here. Use Take a photo instead.';return}tick()}
+$('scan').onclick=()=>{done='';scan()};
+$('cx').onclick=()=>{hideCam();camOff();scanOn=false;if(cur&&rec(cur)&&done===cur.u)goF(S.floor)};
+$('shot').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('cmsg').textContent='Reading the photo…';try{await qrlib();const b=await createImageBitmap(f);const t=decode(b,b.width,b.height,1400)||decode(b,b.width,b.height,700);if(!t)$('cmsg').textContent='No QR found. Go closer and try again.';else got(t)}catch(x){$('cmsg').textContent='The photo could not be read. Try again.'}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){camOff();if(!$('cam').hidden)$('cx').click()}});
+/* floors */
+function floors(){const n=U.filter(u=>rec(u)).length;$('done').textContent=n+' of '+U.length;$('donet').textContent='units done for '+lab(S.period);$('floors').innerHTML=['A','B'].map(b=>`<h2>Block ${b}</h2><div id="fl">${F.filter(f=>f.b===b).map(f=>{const c=f.a.filter(u=>rec(u)).length;return`<button class="fb" data-f="${f.k}"><span class="big">${f.k}</span><span class="${c===f.a.length?'okc':'mut'}">${c===f.a.length?'Done':c+'/'+f.a.length}</span><i style="width:${c/f.a.length*100}%"></i></button>`}).join('')}</div>`).join('').replace(/id="fl"/g,'class="fl"')}
+$('floors').onclick=e=>{const f=e.target.closest('[data-f]');if(f){goF(f.dataset.f);go('read')}};
+$('find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('found').innerHTML=q.length<2?'':(U.filter(u=>(u.u+' '+meter(u)+' '+u.o).toLowerCase().includes(q)).slice(0,12).map(u=>`<div class="it"><span class="big">${esc(u.u)}</span><p class="mut">${esc(meter(u))} · ${esc(u.o)}</p><button data-u="${esc(u.u)}">Open</button></div>`).join('')||'<p>No unit matches.</p>')};
+const jump=e=>{const u=by[e.target.dataset.u];if(u){open(u);go('read')}};$('found').onclick=jump;
+/* review */
+const FL={check:['To check',u=>needs(u)],na:['Cannot read',u=>rec(u)?.st==='na'],none:['Not read yet',u=>!rec(u)],set:['Settled',u=>rec(u)?.set]};
+function review(){const t=U.reduce((s,u)=>s+(usage(u)||0),0);$('rtot').textContent=t.toLocaleString('en')+' m³';$('rsub').textContent='usage so far for '+lab(S.period);
+ $('fil').innerHTML=Object.entries(FL).map(([k,[l,f]])=>`<button data-l="${k}" aria-pressed="${k===filt}">${l} (${U.filter(f).length})</button>`).join('');
+ const a=U.filter(FL[filt][1]);$('rlist').innerHTML=a.slice(0,100).map(u=>{const x=rec(u),d=usage(u);return`<div class="it"><span class="big">${esc(u.u)}</span><p>${x?`${x.r==null?'':`<b>${prev(u)} → ${esc(x.r)}</b>, usage ${d??'not set'}. `}${esc(why(u,x))} <span class="mut">${esc(x.by)}, ${esc(x.at)}</span>`:`Last reading ${prev(u)}`}</p><div class="row">${x&&!x.set?`<label>Usage to bill <input data-b="${esc(u.u)}" inputmode="numeric" value="${esc(d??'')}"></label><button data-s="${esc(u.u)}">Settle</button>`:''}<button data-u="${esc(u.u)}">Open</button></div></div>`}).join('')+(a.length>100?`<p class="mut">Showing the first 100 of ${a.length}. Use Floors to go through the rest.</p>`:'')||`<p>${filt==='check'?'Nothing to check. Odd readings will appear here.':'None.'}</p>`}
+$('fil').onclick=e=>{const l=e.target.dataset.l;if(l){filt=l;review()}};
+$('rlist').onclick=e=>{const s=e.target.dataset.s;if(s){const u=by[s],i=e.target.parentElement.querySelector('input'),v=i.value.trim();if(!/^\d{1,5}$/.test(v)){i.focus();i.setCustomValidity('Enter the usage in whole m³');i.reportValidity();return}const old=put(u,{...rec(u),bill:+v,set:true});undo=()=>{put(u,old);review()};toast(s+' settled at '+v+' m³');review()}else jump(e)};$('rlist').oninput=e=>e.target.setCustomValidity?.('');
+function nov(){const a=U.filter(u=>u.nov<u.oct||u.nov-u.oct>=VHIGH);$('ntitle').textContent=a.length+' November readings to check';$('nlist').innerHTML=a.map(u=>{const m=u.note.match(/: (\d+|kosong) -> (\d+)/),h=m&&m[1]!=='kosong'?+m[1]:null,d=u.nov-u.oct;const t=d>0?`Usage of ${d} m³ in one month. Read the meter again.`:h!=null&&u.nov>=h?`October was changed from ${h} to ${u.oct}. November follows the original ${h}, giving usage of ${u.nov-h}.`:/bacaan baru/i.test(u.note)?`New meter, from the workbook note. ${u.oct} + ${u.nov} = total ${u.oct+u.nov}, so November usage is ${u.nov}. December counts from ${u.nov}.`:m?.[1]==='kosong'?`October was blank and filled in from the system template. If the meter was replaced: ${u.oct} + ${u.nov} = total ${u.oct+u.nov}, usage ${u.nov}.`:u.oct-u.nov>5?'Check for a misread, or a replaced meter.':'Small drop, probably a misread in October or November.';return`<div class="it"><span class="big">${esc(u.u)}</span><p><b>${u.oct} → ${u.nov}</b>. ${t}</p><button data-u="${esc(u.u)}">Open</button></div>`}).join('')}
+$('nlist').onclick=jump;
+/* export */
+function exp(){const n=U.filter(u=>rec(u)).length,c=U.filter(u=>needs(u)).length;$('etitle').textContent=lab(S.period)+' readings';$('esub').textContent=n+' of '+U.length+' units done'+(c?', '+c+' still to check':'')+'.';}
+const lib=()=>window.ExcelJS?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
+async function book(){await lib();const p=S.period,wb=new ExcelJS.Workbook(),P=[step(p,-2),step(p,-1),p],thin={style:'thin',color:{argb:'FFBFBFBF'}},bd={top:thin,left:thin,bottom:thin,right:thin};
+ for(const b of['A','B']){const ws=wb.addWorksheet('Blok '+b,{views:[{state:'frozen',xSplit:4,ySplit:4}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'4:4'}});
+ ws.columns=[6,13,48,19,9,9,9,50,9,10,17].map(width=>({width}));ws.getCell('A1').value=`TIARA IMPERIO — WATER METER READING BLOCK "${b}"`;ws.getCell('A1').font={bold:true,size:14};ws.getCell('A2').value=`Bacaan ${lab(p)}. Merah = perlu semakan.`;
+ ws.getRow(4).values=['No.','Unit / Lot No.','Nama Pemilik','No. Meter Air',...P.map(lab),'Catatan / Perlu Semakan','Usage (m³)','Read by','Read at'];ws.getRow(4).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0067A8'}};c.border=bd;c.alignment={wrapText:true,vertical:'middle',horizontal:'center'}});
+ let i=5;for(const u of U.filter(u=>u.b===b)){const x=rec(u),n=x?why(u,x):'',r=ws.getRow(i++);r.values=[u.n,u.u,u.o,meter(u),...P.map(q=>val(u,q)),[u.note,n].filter(Boolean).join(' | ')||null,usage(u),x?.by??null,x?.at??null];for(let k=1;k<12;k++){const c=r.getCell(k);c.border=bd;c.alignment={wrapText:k===3||k===8,vertical:'middle',horizontal:k>4&&k!==8?'center':'left'}}if(x&&needs(u,x))for(const k of[7,9])r.getCell(k).font={bold:true,color:{argb:'FFC00000'}}}
+ ws.autoFilter={from:'A4',to:{row:i-1,column:11}}}return wb.xlsx.writeBuffer()}
+$('xl').onclick=async()=>{const b=$('xl');b.disabled=true;$('emsg').textContent='Preparing the file…';try{const data=await book();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Water Meter Reading '+lab(S.period)+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('emsg').textContent='File ready.'}catch(e){$('emsg').textContent='The file was not saved. Try again, or use Copy.'}b.disabled=false};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(['Unit\tMeter no.\tLast\t'+lab(S.period)+'\tUsage',...U.map(u=>[u.u,meter(u),prev(u),rec(u)?.r??'',usage(u)??''].join('\t'))].join('\n'));$('emsg').textContent='Copied. Paste into Excel or Google Sheets.'}catch(e){$('emsg').textContent='Copy was blocked by the browser.'}};
+/* views */
+function view(soft){if(!U.length)return;const h=V;for(const v of['read','floors','review','export'])$('v-'+v).hidden=v!==h;document.querySelectorAll('nav a').forEach(a=>a.dataset.v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h==='read'){if(soft===true){if(!mode){$('prev').textContent=prev(cur);face()}list()}else read()}else if(h==='floors')floors();else if(h==='review'){if(!(soft===true&&$('rlist').contains(document.activeElement)))review()}else exp()}
+const go=v=>{V=v;view();scrollTo(0,0)};
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v){e.preventDefault();go(v)}};
+$('period').innerHTML=months.map(p=>`<option value="${p}">${lab(p)}</option>`).join('');$('period').value=S.period;$('period').onchange=e=>{S.period=e.target.value;keep();goF(S.floor);view()};
+$('who').value=S.who;$('who').onchange=e=>{S.who=e.target.value;keep()};
+const TK={get:()=>{try{return JSON.parse(localStorage.wmt||'null')}catch(e){return null}},set:v=>{try{v?localStorage.wmt=JSON.stringify(v):localStorage.removeItem('wmt')}catch(e){}}};
+function ask(m){TK.set(null);me=null;$('app').hidden=true;$('login').hidden=false;$('pin').hidden=$('lgo').hidden=false;$('lgo').disabled=false;$('pin').value='';$('lmsg').textContent=m;$('pin').focus()}
+async function boot(){$('lmsg').textContent='Loading units…';let o;try{o=await call('boot')}catch(e){if(e.error!=='AUTH')ask(e.error||'No connection. Try again.');return}
+ let old={};try{old=JSON.parse(localStorage[LK()]||'{}')}catch(e){}S={recs:{},pend:{},who:'',floor:'A-05',period:'',...old};if(!months.includes(S.period))S.period=last;merge(o.recs,[]);online=true;
+ names=o.names||[me.name];U=o.units;F=[];by={};for(const u of U){by[u.u]=u;const k=u.b+'-'+u.f;let f=F.find(f=>f.k===k);if(!f)F.push(f={k,b:u.b,a:[]});f.a.push(u)}
+ const tech=me.role!=='admin';if(tech)S.who=me.name;$('who').innerHTML=tech?`<option>${esc(me.name)}</option>`:['',...names,'Others'].map(n=>`<option value="${esc(n)}">${esc(n||'Read by…')}</option>`).join('');$('who').value=S.who;$('who').disabled=tech;
+ document.querySelectorAll('[data-v=review],[data-v=export]').forEach(a=>a.hidden=tech);V='read';$('period').value=S.period;
+ $('floor').innerHTML=F.map(f=>`<option value="${esc(f.k)}">Block ${esc(f.b)}, floor ${esc(f.k.slice(2))}</option>`).join('');if(!units(S.floor).length)S.floor=F[0].k;const want=Q.unit&&by[Q.unit],fk=F.find(f=>f.k===Q.floor);if(fk)S.floor=fk.k;Q={};const a=units(S.floor);open(want||a.find(u=>!rec(u))||a[0]);nov();$('login').hidden=true;$('app').hidden=false;status();view();flush()}
+$('login').onsubmit=async e=>{e.preventDefault();const pin=$('pin').value.trim();if(!pin)return;$('lgo').disabled=true;$('lmsg').textContent='Signing in…';try{me=await call('login',{pin});TK.set(me);await boot()}catch(x){ask(x.error||'No connection. Try again.')}};
+$('out').onclick=()=>{scanOn=false;camOff();ask(Object.keys(S.pend).length?'Signed out. Unsent readings are kept on this phone for '+me.name+'.':'Enter your PIN.')};
+let Q={};const start=()=>{me=TK.get();if(me)boot();else ask('Enter your PIN.')};
+Q=Object.fromEntries(new URLSearchParams(location.search));start();
+}</script></body></html>
