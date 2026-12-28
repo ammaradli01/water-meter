@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1620);--ink:light-dark(#10202c,#e8f0f5);--mut:light-dark(#50626f,#9fb2bf);--line:light-dark(#d5dde2,#263845);--soft:light-dark(#eef3f5,#13232f);--main:light-dark(#0067a8,#07517f);--act:light-dark(#0067a8,#63b9ee);--brass:light-dark(#8f5b00,#f0b84a);--bad:light-dark(#b3261e,#ff9d92);--badbg:light-dark(#fdecea,#3a1a18);--ok:light-dark(#16703c,#71d49a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}html{-webkit-text-size-adjust:100%}button,nav a,.dial{-webkit-user-select:none;user-select:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
 button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
@@ -18,14 +18,14 @@ button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default
 <style>
 header{background:var(--main);color:#fff}header .wrap{padding-block:12px 0}header h1{font-size:25px}header .top{justify-content:space-between}
 header select{background:#ffffff22;color:#fff;border-color:#ffffff66}header option{color:#10202c;background:#fff}
-#sync{font-size:14px;margin:4px 0 6px}nav{display:flex;gap:4px}nav a{flex:1;max-width:150px;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:11px 4px;border-radius:8px 8px 0 0}nav a[aria-current]{background:var(--bg);color:var(--ink)}
+#sync{font-size:14px;margin:4px 0 6px}nav{display:flex;gap:4px}nav a{flex:1 1 auto;max-width:150px;text-align:center;white-space:nowrap;color:#fff;text-decoration:none;font-weight:600;padding:11px 4px;border-radius:8px 8px 0 0}nav a[aria-current]{background:var(--bg);color:var(--ink)}
 main{padding-block:18px 48px}
 </style>
 <style>#login{max-width:360px;margin:12vh auto;padding:16px;display:grid;gap:12px}#login input{font-size:26px;text-align:center;letter-spacing:.2em;height:58px}</style>
 <form id="login"><h1 style="font-size:32px">Water meter reading</h1><p style="margin:0" id="lmsg" role="status">Opening…</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" hidden><button class="go" id="lgo" hidden>Sign in</button></form>
 <div id="app" hidden><header><div class="wrap"><div class="row top"><h1>Water meter reading</h1><div class="row"><select id="period" aria-label="Month"></select><select id="who" aria-label="Read by"><option value="">Read by…</option></select><button id="out" style="background:none;border-color:#ffffff66">Sign out</button></div></div>
 <p id="sync" role="status">Loading units…</p>
-<nav><a href="#read" data-v="read">Read</a><a href="#floors" data-v="floors">Floors</a><a href="#review" data-v="review">Review</a><a href="#export" data-v="export">Export</a></nav></div></header>
+<nav><a href="#read" data-v="read">Read</a><a href="#floors" data-v="floors">Floors</a><a href="#visual" data-v="visual">3D Visual</a><a href="#review" data-v="review">Review</a><a href="#export" data-v="export">Export</a></nav></div></header>
 <main class="wrap">
 <style>
 #v-read{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:18px 40px;align-items:start}
@@ -44,10 +44,10 @@ main{padding-block:18px 48px}
 </style>
 <section id="v-read">
 <div><div class="pick"><button id="fprev" aria-label="Previous floor">‹</button><select id="floor" aria-label="Floor"></select><button id="fnext" aria-label="Next floor">›</button><button id="scan" class="go" style="padding:0 14px">Scan QR</button></div>
-<div class="unit"><span class="big" id="uno">–</span><p><span class="mut">Meter no.</span><br><b id="umet">–</b></p></div><p class="own mut" id="uown">&nbsp;</p>
+<div class="unit"><span class="big" id="uno">–</span><p><span class="mut">Meter no.</span><br><b id="umet">–</b></p></div><p class="own mut" id="uown">&nbsp;</p><p id="ulk" class="bad" style="margin:-4px 0 10px;font-weight:600" hidden>This meter is leaking. Replace the meter.</p>
 <div class="dial"><div class="face"><div class="drums" id="drums" role="img"></div><div class="calc"><span><span id="plab">Last</span> <b id="prev">–</b></span><span>Usage <b id="use">–</b></span></div></div></div>
 <div id="edit" class="row" style="margin-top:10px;justify-content:space-between" hidden><span id="etxt" style="flex:1 1 180px"></span><button id="del">Clear reading</button></div><div id="warn"></div>
-<div id="pad"><div class="keys" id="keys"></div><div class="quick"><button id="same">Same as last</button><button id="noacc">Cannot read</button><button id="swap">Meter replaced</button></div><button id="save" class="go">Save and next</button></div></div>
+<div id="pad"><div class="keys" id="keys"></div><div class="quick"><button id="same">Same as last</button><button id="noacc">Cannot read</button><button id="swap">Meter replaced</button></div><button id="save" class="go">Save and next</button><button id="ub" style="width:100%;margin-top:7px" hidden></button></div></div>
 <div><h2 id="ltitle" style="font-size:22px;margin-bottom:6px"></h2><table id="list"><thead><tr><th>Unit</th><th>Last</th><th>Now</th><th>Usage</th></tr></thead><tbody></tbody></table></div>
 </section>
 <style>
@@ -61,19 +61,37 @@ main{padding-block:18px 48px}
 @media(max-width:600px){.it{grid-template-columns:1fr auto}.it p{grid-column:1/-1;grid-row:2}.it .row{grid-column:1/-1}}
 .nov{margin-top:38px}
 </style>
+<section id="v-visual" hidden><h2 style="font-size:28px">3D visual meter reading</h2>
+<div class="row" style="margin:12px 0"><button id="vprev" aria-label="Previous floor">‹</button><select id="vf" aria-label="Floor in 3D" style="flex:1 1 170px;max-width:300px"></select><button id="vnext" aria-label="Next floor">›</button><span id="vsum" class="mut"></span></div>
+<div id="v3"><div id="stage"><canvas id="cvs" aria-label="3D view of the water meters on this floor"></canvas><p id="vmsg" role="status">Loading the 3D view…</p><div id="zoom"><button data-z="1.35" aria-label="Zoom in">+</button><button data-z=".74" aria-label="Zoom out">−</button><button data-z="0">Reset</button></div></div>
+<aside id="det" hidden></aside></div>
+<p id="key"><b style="--c:#fff">White tag</b> not read <b style="--c:#a9e5bd">Green tag</b> read <b style="--c:#f5c96b">Yellow tag</b> needs a check <b style="--c:#e5322b;color:#fff">Red meter</b> leaking</p>
+<div id="ebox" class="warn" hidden></div>
+<button id="vedit">Change meter positions</button>
+<h3 id="lkt" style="font-size:22px;margin:26px 0 10px"></h3><div id="lks" class="row"></div></section>
+<style>
+#v3{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}#v3.two{grid-template-columns:minmax(0,1fr) 330px}
+#stage{position:relative;height:clamp(340px,62vh,640px);border-radius:14px;overflow:hidden;background:#c9ced2}#cvs{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#vmsg{position:absolute;inset:40% 16px auto;text-align:center;color:#14212b;margin:0;font-weight:600}#zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}#zoom button{background:#fff;color:#14212b;min-width:44px}
+#key{font-size:14px;line-height:2.1}#key b{background:var(--c);color:#14212b;padding:3px 8px;border-radius:5px;border:1px solid var(--line);margin-left:6px;font-weight:600}#key b:first-child{margin-left:0}
+#det{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto}#det dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:12px 0}#det dt{color:var(--mut)}#det dd{margin:0;font-weight:600;overflow-wrap:anywhere}#det table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:14px}#det td,#det th{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}#det th{font-weight:500;color:var(--mut)}#det td:first-child,#det th:first-child{text-align:left}#det .lk{background:#c62820;color:#fff;border-radius:8px;padding:9px 12px;margin:10px 0 0;font-weight:600}
+#lks button{border-color:#c62820;color:var(--bad)}
+@media(max-width:600px){#stage{height:94vw}}@media(max-width:860px){#v3.two{grid-template-columns:minmax(0,1fr)}#v3.two~#lks{padding-bottom:60vh}#det{position:fixed;inset:auto 0 0;z-index:3;border-radius:16px 16px 0 0;max-height:50vh;box-shadow:0 -6px 30px #0006;padding-bottom:24px}}
+</style>
 <section id="v-review" hidden><div class="tot"><span class="big" id="rtot"></span><span class="mut" id="rsub"></span></div><div class="row fil" id="fil"></div><div id="rlist"></div>
 <div class="nov"><h2 id="ntitle"></h2><p class="mut">From the workbook as given. These affect the November usage only; December starts from the November reading.</p><div id="nlist"></div></div></section>
 <section id="v-export" hidden><h2 style="font-size:32px" id="etitle"></h2><p id="esub" class="mut"></p><div class="row"><button class="go" id="xl">Download Excel</button><button id="cp">Copy unit and reading</button></div><p id="emsg" role="status"></p>
 <p>The Excel keeps your two sheets, Blok A and Blok B, with columns A to H in the same order. Usage, read by, time read and items to check are added after them.</p></section>
 </main></div><style>#cam{position:fixed;inset:0;background:#0b1620;color:#fff;z-index:4;display:grid;grid-template-rows:1fr auto;justify-items:center}#cam .v{position:relative;width:100%;height:100%;overflow:hidden}#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cam i{position:absolute;inset:50% auto auto 50%;width:min(62vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #f0b84a;border-radius:14px;box-shadow:0 0 0 999px #0009}#cam .b{padding:14px 16px 20px;width:100%;max-width:460px;text-align:center}#cam p{margin:0 0 10px;min-height:24px;font-weight:600}#cam button,#cam label{flex:1;display:grid;place-items:center;min-height:50px;border-radius:8px;background:#fff;color:#10202c;font-weight:600;cursor:pointer}#cam label:focus-within{outline:3px solid #f0b84a}#cam input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}</style>
-<div id="cam" role="dialog" aria-label="Scan meter QR" hidden><div class="v"><video id="vid" muted playsinline autoplay></video><i></i></div><div class="b"><p id="cmsg" role="status"></p><div class="row"><label id="shotl">Take a photo instead<input id="shot" type="file" accept="image/*" capture="environment"></label><button id="cx">Close</button></div></div></div>
+<div id="cam" role="dialog" aria-label="Scan meter QR" hidden><div class="v"><video id="vid" muted playsinline autoplay></video><i></i></div><div class="b"><p id="cmsg" role="status"></p><div class="row"><label id="shotl">Take a photo instead<input id="shot" type="file" accept="image/*" capture="environment"></label><button id="cu" hidden>Undo last</button><button id="cx">Close</button></div></div></div>
+<style>dialog{border:0;border-radius:14px;padding:20px;width:min(92vw,400px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog p{margin:8px 0 16px}dialog .row button{flex:1}dialog input{width:100%;margin-bottom:14px}#dy.red{background:#b3261e;border-color:#b3261e}</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><input id="di" aria-label="Note" placeholder="Note (optional)" autocomplete="off" hidden><div class="row"><button id="dn">No</button><button id="dy" class="go"></button></div></dialog>
 <div id="toast" class="row" hidden><span></span><button>Undo</button></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],lab=p=>MN[p.slice(5)-1]+'-'+p.slice(2,4);
 const step=(p,n)=>{const d=new Date(+p.slice(0,4),p.slice(5)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const FIRST='2026-12',HIGH=20,VHIGH=40;
-let U=[],F=[],by={},S={recs:{},pend:{},who:'',floor:'A-05',period:''},cur=null,typed='',mode='',filt='check',me=null,V='read',flushing=false,undo=null,fresh=false,tt,online=false;
+let U=[],F=[],by={},S={recs:{},pend:{},who:'',floor:'A-05',period:''},cur=null,typed='',mode='',filt='check',me=null,V='read',flushing=false,fresh=false,tt,online=false;
 const LK=()=>'wm-'+me.name,keep=()=>{try{localStorage[LK()]=JSON.stringify(S)}catch(e){}};
 const API='https://script.google.com/macros/s/AKfycbyYubfN-IGLSQa4_-_LeZOg-ng2AhAEddrvnjqTot2VCo-X0K3YlvrGGPhwb8Cj40DZ/exec';
 const call=async(a,d)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,t:me?.token||'',d:d?JSON.stringify(d):''}),signal:c.signal});const o=JSON.parse(await r.text());if(o.error==='AUTH')ask('Sign in again to continue. Your readings are kept.');if(o.error)throw o;return o}finally{clearTimeout(t)}};
@@ -91,16 +109,17 @@ function why(u,x){const o=odd(u,x),w=[];if(x.st==='na')w.push('Could not be read
 const units=f=>F.find(x=>x.k===f)?.a||[];
 const needs=(u,x=rec(u))=>x&&!x.set&&(x.st!=='ok'||odd(u,x)||x.why);
 function put(u,x,p=S.period){const old=rec(u,p);(S.recs[p]??={});if(x)S.recs[p][u.u]=x;else delete S.recs[p][u.u];S.pend[p+'|'+u.u]=Date.now();keep();flush();status();return old}
-function status(){const n=Object.keys(S.pend).length;$('sync').textContent=!online&&n?'No connection. '+n+' kept on this phone, will send later':n?'Sending '+n+'…':'All readings saved'}
-async function flush(){if(!me||flushing)return;flushing=true;let ok=true;try{for(let ks;(ks=Object.keys(S.pend).slice(0,50)).length;){const t=ks.map(k=>S.pend[k]),o=await call('save',{items:ks.map(k=>{const[p,u]=k.split('|');return{p,u,x:S.recs[p]?.[u]||null}})});ks.forEach((k,i)=>{if(S.pend[k]===t[i])delete S.pend[k]});online=true;keep();status();if(o.rejected.length)toast('Not accepted: '+o.rejected.map(k=>k.split('|')[1]).join(', ')+'. Already settled by admin.',1)}}catch(e){ok=false;online=false}flushing=false;status();if(!ok&&me)setTimeout(flush,15000)}
+function status(){const n=Object.keys(S.pend).length+Object.keys(S.lp||{}).length;$('sync').textContent=!online&&n?'No connection. '+n+' kept on this phone, will send later':n?'Sending '+n+'…':'All readings saved'}
+async function flush(){if(!me||flushing)return;flushing=true;let ok=true;try{for(let ks;(ks=Object.keys(S.pend).slice(0,50)).length;){const t=ks.map(k=>S.pend[k]),o=await call('save',{items:ks.map(k=>{const[p,u]=k.split('|');return{p,u,x:S.recs[p]?.[u]||null}})});ks.forEach((k,i)=>{if(S.pend[k]===t[i])delete S.pend[k]});online=true;keep();status();if(o.rejected.length)toast('Not accepted: '+o.rejected.map(k=>k.split('|')[1]).join(', ')+'. Already settled by admin.',1)}for(let k;k=Object.keys(S.lp||{})[0];){const l=S.leaks[k];await call('leak',{u:k,on:l.on,note:l.note,at:l.at});if(S.leaks[k]===l||S.leaks[k].at===l.at&&S.leaks[k].on===l.on)delete S.lp[k];online=true;keep();status()}}catch(e){ok=false;online=false}flushing=false;status();if(!ok&&me)setTimeout(flush,15000)}
 addEventListener('online',flush);
 function merge(recs,before){for(const k of new Set([...before,...Object.keys(S.pend)])){const[p,u]=k.split('|'),x=S.recs[p]?.[u];if(x)(recs[p]??={})[u]=x;else if(recs[p])delete recs[p][u]}S.recs=recs;keep()}
-async function pull(){if(!me||document.hidden)return;const b=Object.keys(S.pend);try{const o=await call('pull');online=true;merge(o.recs,b);status();view(true)}catch(e){}}
+function extra(o){if(o.leaks){for(const k in S.lp||{})o.leaks[k]=S.leaks[k];S.leaks=o.leaks}if(o.layouts)S.lay=o.layouts;keep()}
+async function pull(){if(!me||document.hidden)return;const b=Object.keys(S.pend);try{const o=await call('pull');online=true;merge(o.recs,b);extra(o);status();view(true)}catch(e){}}
 setInterval(pull,45000);
 /* reader */
 function open(u,t=''){cur=u;S.floor=u.b+'-'+u.f;keep();const x=rec(u);typed=t||(x?.r!=null?String(x.r):'');mode='';fresh=!!x&&!t;read()}
 function face(){const u=cur,a=prev(u),s=typed;$('drums').innerHTML=s.padStart(5,' ').split('').map(c=>c===' '?'<b class="e">0</b>':`<b>${c}</b>`).join('')+'&nbsp;m³';$('drums').setAttribute('aria-label',s?'Reading '+s:'No reading yet');const d=s===''?null:+s-a;$('use').textContent=d==null?'–':d;$('use').style.color=d<0||odd(u,{r:+s,st:'ok'})==='high'&&s?'#b3261e':'#14212b';$('save').disabled=s===''}
-function read(){const u=cur;if(!u)return;$('floor').value=S.floor;$('uno').textContent=u.u;$('umet').textContent=meter(u);$('uown').textContent=u.o.replace(/\n/g,', ')+(u.note==='PRV'||/bocor/i.test(u.note)?' · '+u.note:'');$('plab').textContent='Last';$('prev').textContent=prev(u);$('same').textContent='Same as last ('+prev(u)+')';{const x=rec(u);$('edit').hidden=!x;$('etxt').textContent=x?'Read by '+x.by+', '+x.at+'. Type the correct number to change it.':'';$('save').textContent=x?'Save change':'Save and next'}face();warn();list()}
+function read(){const u=cur;if(!u)return;$('floor').value=S.floor;$('uno').textContent=u.u;$('umet').textContent=meter(u);$('uown').textContent=u.o.replace(/\n/g,', ')+(u.note==='PRV'?' · PRV':'');$('ulk').hidden=!leak(u);ubtn();$('plab').textContent='Last';$('prev').textContent=prev(u);$('same').textContent='Same as last ('+prev(u)+')';{const x=rec(u);$('edit').hidden=!x;$('etxt').textContent=x?'Read by '+x.by+', '+x.at+'. Type the correct number to change it.':'';$('save').textContent=x?'Save change':'Save and next'}face();warn();list()}
 function list(){const a=units(S.floor),n=a.filter(u=>rec(u)).length;$('ltitle').textContent='Floor '+S.floor+': '+n+' of '+a.length+' read';$('list').tBodies[0].innerHTML=a.map(u=>{const x=rec(u),d=usage(u);return`<tr ${u===cur?'aria-current="true"':''}><td><button data-u="${esc(u.u)}">${esc(u.u)}</button></td><td>${prev(u)}</td><td>${x?x.r==null?'no access':'<b>'+esc(x.r)+'</b>':''}</td><td class="${x&&needs(u,x)?'bad':''}">${x?x.r==null?'':d==null?'check':esc(d):''}</td></tr>`}).join('')}
 function warn(){const w=$('warn');$('pad').hidden=!!mode;if(!mode){w.innerHTML='';return}const a=prev(cur);let h='';
  if(mode==='who')h='<h3>Who is reading?</h3><p>Your name is saved with each reading.</p><div class="row">'+[...names,'Others'].map(n=>`<button data-who="${n}">${n}</button>`).join('')+'</div>';
@@ -110,18 +129,27 @@ function warn(){const w=$('warn');$('pad').hidden=!!mode;if(!mode){w.innerHTML='
  w.innerHTML='<div class="warn" role="alert">'+h+'</div>';if(mode==='new')tot()}
 function tot(){const f=$('fin').value.trim(),n=$('nr').value.trim(),a=prev(cur);$('ntot').textContent=/^\d+$/.test(f)&&/^\d+$/.test(n)?`${+f} + ${+n} = total ${+f+ +n}. Usage this month: ${+f+ +n} − ${a} = ${+f+ +n-a} m³`:''}
 $('warn').oninput=()=>mode==='new'&&tot();
-function commit(x){if(!S.who){pendX=x;mode='who';warn();return}const d=new Date(),z=n=>String(n).padStart(2,'0');x={...x,by:S.who,at:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};const u=cur,old=put(u,x);undo=()=>{put(u,old);open(u)};toast(u.u+(x.r==null?' marked as not read':' saved: '+x.r));
+function commit(x){if(!S.who){pendX=x;mode='who';warn();return}const d=new Date(),z=n=>String(n).padStart(2,'0');x={...x,by:S.who,at:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};const u=cur,old=put(u,x);remember(u,old);if(x.why==='Leak seen')leakSet(u,true,'High usage');toast(u.u+(x.r==null?' marked as not read':' saved: '+x.r));
  if(scanOn){done=u.u;open(u);scan();return}
  const a=units(S.floor),i=a.indexOf(u),n=a.slice(i+1).find(v=>!rec(v))||a.find(v=>!rec(v));if(n)open(n);else{const j=F.findIndex(f=>f.k===S.floor),g=[...F.slice(j+1),...F.slice(0,j)].find(f=>f.a.some(v=>!rec(v)));if(g){open(g.a.find(v=>!rec(v)));toast('Floor finished. Now on '+g.k)}else{open(u);toast('All units are done')}}}
 let pendX=null;
 function save(){if(typed==='')return;const x={r:+typed,st:'ok'},o=odd(cur,x);if(o==='low'||o==='high'){mode=o;warn()}else commit(x)}
 function toast(t,no){const e=$('toast');e.lastElementChild.hidden=!!no;e.firstElementChild.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)}
-$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;hideCam();done='';undo?.();undo=null};
+/* undo, always with a confirmation */
+const show=x=>!x?'not read':x.r==null?'cannot read':String(x.r);
+function remember(u,old,p=S.period){(S.hist??=[]).push({p,u:u.u,old:old||null,now:rec(u,p)||null});S.hist=S.hist.slice(-30);keep();ubtn()}
+const same=(a,b)=>!a&&!b||a&&b&&a.r===b.r&&a.st===b.st&&a.at===b.at&&!!a.set===!!b.set;
+function lastAct(){const h=S.hist||[];while(h.length&&(!by[h.at(-1).u]||!same(rec(by[h.at(-1).u],h.at(-1).p),h.at(-1).now)))h.pop();return h.at(-1)}
+function ubtn(){const h=lastAct();$('ub').hidden=$('cu').hidden=!h;if(h)$('ub').textContent='Undo last: '+h.u+' ('+show(h.now)+')'}
+function askYes(t,p,yes,f,o={}){$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=yes;$('dy').className=o.red?'go red':'go';$('di').hidden=!o.note;$('di').value='';$('dy').onclick=()=>{$('dlg').close();f($('di').value.trim())};$('dlg').showModal()}
+$('dn').onclick=()=>$('dlg').close();
+function undoAsk(){const h=lastAct();if(!h){toast('Nothing to undo',1);return}const u=by[h.u];askYes('Undo '+h.u+'?',lab(h.p)+': '+show(h.now)+' will go back to '+show(h.old)+'.','Yes, undo',()=>{if(!same(rec(u,h.p),h.now)){toast(h.u+' was changed by someone else. Not undone.',1);return}S.hist.pop();put(u,h.old,h.p);if(h.now?.why==='Leak seen'&&leak(u)?.note==='High usage')leakSet(u,false,'Reading undone');$('toast').hidden=true;hideCam();done='';if(h.p===S.period&&V==='read')open(u);else view();ubtn();toast(h.u+' is back to '+show(h.old),1)})}
+$('ub').onclick=$('cu').onclick=$('toast').lastElementChild.onclick=undoAsk;
 const key=k=>{if(fresh&&k!=='⌫')typed='';fresh=false;if(k==='C')typed='';else if(k==='⌫')typed=typed.slice(0,-1);else if(typed.length<5)typed=(typed+k).replace(/^0+(?=\d)/,'');face()};
 $('keys').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button data-k="${k}" ${k==='C'?'aria-label="Clear"':k==='⌫'?'aria-label="Delete"':''}>${k}</button>`).join('');
 $('keys').onclick=e=>{const k=e.target.dataset.k;if(k&&cur)key(k)};
 addEventListener('keydown',e=>{if($('v-read').hidden||mode||!cur||/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')save()});
-$('del').onclick=()=>{const u=cur,old=put(u,null);undo=()=>{put(u,old);open(u)};open(u);toast(u.u+' cleared')};$('save').onclick=save;$('same').onclick=()=>cur&&(typed=String(prev(cur)),save());$('noacc').onclick=()=>{mode='na';warn()};$('swap').onclick=()=>{mode='new';warn()};
+$('del').onclick=()=>{const u=cur;askYes('Clear '+u.u+'?','The reading '+show(rec(u))+' will be removed and the unit goes back to not read.','Yes, clear',()=>{remember(u,put(u,null));open(u);toast(u.u+' cleared')})};$('save').onclick=save;$('same').onclick=()=>cur&&(typed=String(prev(cur)),save());$('noacc').onclick=()=>{mode='na';warn()};$('swap').onclick=()=>{mode='new';warn()};
 $('warn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('x'in d){mode='';warn()}else if(d.who){S.who=$('who').value=d.who;keep();mode='';const x=pendX;pendX=null;commit(x)}else if('swap'in d){mode='new';warn()}else if(d.na)commit({r:null,st:'na',why:d.na});else if(d.why)commit({r:+typed,st:'ok',why:d.why});
  else if('new'in d){const g=i=>$(i).value.trim(),n=['fin','nr'].map(g);if(n.some(v=>!/^\d{1,5}$/.test(v)))return $('nerr').textContent='Enter whole numbers for both readings.';if(+n[0]<prev(cur))return $('nerr').textContent='The old meter cannot end below its last reading ('+prev(cur)+').';commit({r:+n[1],st:'new',fin:+n[0],nm:g('nm').toUpperCase()})}};
@@ -154,7 +182,7 @@ function review(){const t=U.reduce((s,u)=>s+(usage(u)||0),0);$('rtot').textConte
  $('fil').innerHTML=Object.entries(FL).map(([k,[l,f]])=>`<button data-l="${k}" aria-pressed="${k===filt}">${l} (${U.filter(f).length})</button>`).join('');
  const a=U.filter(FL[filt][1]);$('rlist').innerHTML=a.slice(0,100).map(u=>{const x=rec(u),d=usage(u);return`<div class="it"><span class="big">${esc(u.u)}</span><p>${x?`${x.r==null?'':`<b>${prev(u)} → ${esc(x.r)}</b>, usage ${d??'not set'}. `}${esc(why(u,x))} <span class="mut">${esc(x.by)}, ${esc(x.at)}</span>`:`Last reading ${prev(u)}`}</p><div class="row">${x&&!x.set?`<label>Usage to bill <input data-b="${esc(u.u)}" inputmode="numeric" value="${esc(d??'')}"></label><button data-s="${esc(u.u)}">Settle</button>`:''}<button data-u="${esc(u.u)}">Open</button></div></div>`}).join('')+(a.length>100?`<p class="mut">Showing the first 100 of ${a.length}. Use Floors to go through the rest.</p>`:'')||`<p>${filt==='check'?'Nothing to check. Odd readings will appear here.':'None.'}</p>`}
 $('fil').onclick=e=>{const l=e.target.dataset.l;if(l){filt=l;review()}};
-$('rlist').onclick=e=>{const s=e.target.dataset.s;if(s){const u=by[s],i=e.target.parentElement.querySelector('input'),v=i.value.trim();if(!/^\d{1,5}$/.test(v)){i.focus();i.setCustomValidity('Enter the usage in whole m³');i.reportValidity();return}const old=put(u,{...rec(u),bill:+v,set:true});undo=()=>{put(u,old);review()};toast(s+' settled at '+v+' m³');review()}else jump(e)};$('rlist').oninput=e=>e.target.setCustomValidity?.('');
+$('rlist').onclick=e=>{const s=e.target.dataset.s;if(s){const u=by[s],i=e.target.parentElement.querySelector('input'),v=i.value.trim();if(!/^\d{1,5}$/.test(v)){i.focus();i.setCustomValidity('Enter the usage in whole m³');i.reportValidity();return}const old=put(u,{...rec(u),bill:+v,set:true});remember(u,old);toast(s+' settled at '+v+' m³');review()}else jump(e)};$('rlist').oninput=e=>e.target.setCustomValidity?.('');
 function nov(){const a=U.filter(u=>u.nov<u.oct||u.nov-u.oct>=VHIGH);$('ntitle').textContent=a.length+' November readings to check';$('nlist').innerHTML=a.map(u=>{const m=u.note.match(/: (\d+|kosong) -> (\d+)/),h=m&&m[1]!=='kosong'?+m[1]:null,d=u.nov-u.oct;const t=d>0?`Usage of ${d} m³ in one month. Read the meter again.`:h!=null&&u.nov>=h?`October was changed from ${h} to ${u.oct}. November follows the original ${h}, giving usage of ${u.nov-h}.`:/bacaan baru/i.test(u.note)?`New meter, from the workbook note. ${u.oct} + ${u.nov} = total ${u.oct+u.nov}, so November usage is ${u.nov}. December counts from ${u.nov}.`:m?.[1]==='kosong'?`October was blank and filled in from the system template. If the meter was replaced: ${u.oct} + ${u.nov} = total ${u.oct+u.nov}, usage ${u.nov}.`:u.oct-u.nov>5?'Check for a misread, or a replaced meter.':'Small drop, probably a misread in October or November.';return`<div class="it"><span class="big">${esc(u.u)}</span><p><b>${u.oct} → ${u.nov}</b>. ${t}</p><button data-u="${esc(u.u)}">Open</button></div>`}).join('')}
 $('nlist').onclick=jump;
 /* export */
@@ -164,13 +192,85 @@ async function book(){await lib();const p=S.period,wb=new ExcelJS.Workbook(),P=[
  for(const b of['A','B']){const ws=wb.addWorksheet('Blok '+b,{views:[{state:'frozen',xSplit:4,ySplit:4}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'4:4'}});
  ws.columns=[6,13,48,19,9,9,9,50,9,10,17].map(width=>({width}));ws.getCell('A1').value=`TIARA IMPERIO — WATER METER READING BLOCK "${b}"`;ws.getCell('A1').font={bold:true,size:14};ws.getCell('A2').value=`Bacaan ${lab(p)}. Merah = perlu semakan.`;
  ws.getRow(4).values=['No.','Unit / Lot No.','Nama Pemilik','No. Meter Air',...P.map(lab),'Catatan / Perlu Semakan','Usage (m³)','Read by','Read at'];ws.getRow(4).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0067A8'}};c.border=bd;c.alignment={wrapText:true,vertical:'middle',horizontal:'center'}});
- let i=5;for(const u of U.filter(u=>u.b===b)){const x=rec(u),n=x?why(u,x):'',r=ws.getRow(i++);r.values=[u.n,u.u,u.o,meter(u),...P.map(q=>val(u,q)),[u.note,n].filter(Boolean).join(' | ')||null,usage(u),x?.by??null,x?.at??null];for(let k=1;k<12;k++){const c=r.getCell(k);c.border=bd;c.alignment={wrapText:k===3||k===8,vertical:'middle',horizontal:k>4&&k!==8?'center':'left'}}if(x&&needs(u,x))for(const k of[7,9])r.getCell(k).font={bold:true,color:{argb:'FFC00000'}}}
+ let i=5;for(const u of U.filter(u=>u.b===b)){const x=rec(u),n=x?why(u,x):'',r=ws.getRow(i++);r.values=[u.n,u.u,u.o,meter(u),...P.map(q=>val(u,q)),[u.note,n,leak(u)&&!/bocor/i.test(u.note)?'Meter leaking':''].filter(Boolean).join(' | ')||null,usage(u),x?.by??null,x?.at??null];for(let k=1;k<12;k++){const c=r.getCell(k);c.border=bd;c.alignment={wrapText:k===3||k===8,vertical:'middle',horizontal:k>4&&k!==8?'center':'left'}}if(x&&needs(u,x))for(const k of[7,9])r.getCell(k).font={bold:true,color:{argb:'FFC00000'}}}
  ws.autoFilter={from:'A4',to:{row:i-1,column:11}}}return wb.xlsx.writeBuffer()}
 $('xl').onclick=async()=>{const b=$('xl');b.disabled=true;$('emsg').textContent='Preparing the file…';try{const data=await book();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Water Meter Reading '+lab(S.period)+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('emsg').textContent='File ready.'}catch(e){$('emsg').textContent='The file was not saved. Try again, or use Copy.'}b.disabled=false};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(['Unit\tMeter no.\tLast\t'+lab(S.period)+'\tUsage',...U.map(u=>[u.u,meter(u),prev(u),rec(u)?.r??'',usage(u)??''].join('\t'))].join('\n'));$('emsg').textContent='Copied. Paste into Excel or Google Sheets.'}catch(e){$('emsg').textContent='Copy was blocked by the browser.'}};
+/* leaking meters: red until the meter is replaced */
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+function leak(u){const L=S.leaks?.[u.u];let a=L?L.on&&L:/bocor/i.test(u.note)&&{at:'',by:'the November list',note:''};if(!a)return null;for(const p in S.recs){const x=S.recs[p][u.u];if(x?.st==='new'&&x.at>=a.at)return null}return a}
+function leakSet(u,on,note){(S.leaks??={})[u.u]={on,note:note||'',by:S.who||me.name,at:stamp()};(S.lp??={})[u.u]=1;keep();flush();status();if(V==='visual')visual()}
+/* 3D view. A-30 follows the site photo: top row 10 to 01, bottom row 20 to 11, left to right */
+const TH='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const threeLib=()=>window.THREE?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src=TH;s.onload=r;s.onerror=()=>{s.remove();j()};document.head.append(s)});
+let vk='',sel=null,ed=null,W3=null,built='',vload=false;
+function lay(k){const a=units(k).map(u=>u.u),l=ed&&ed.k===k?ed:S.lay?.[k];if(l&&l.o.length===a.length&&a.every(x=>l.o.includes(x)))return{o:[...l.o],t:l.t};const t=a.length<=10?a.length:Math.ceil(a.length/2);return{o:[...a.slice(0,t).reverse(),...a.slice(t).reverse()],t}}
+function world(){const T=THREE,r=new T.WebGLRenderer({canvas:$('cvs'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=T.sRGBEncoding;
+ const sc=new T.Scene();sc.background=new T.Color('#c9ced2');sc.add(new T.HemisphereLight('#ffffff','#aab2b8',.72));const d=new T.DirectionalLight('#ffffff',.5);d.position.set(5,9,12);sc.add(d);
+ const m=(c,ro=.6,me=.1)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:ro,metalness:me});
+ const M={pipe:m('#a5a9ab',.45,.35),dark:m('#23272b'),blue:m('#1f3f73',.5),red:m('#e5201a',.45),pred:m('#d9534c',.5),brown:m('#7d5a4a'),brass:m('#84755f',.5,.3),wheel:m('#7a2030'),wall:m('#eceeee',.95,0),rail:m('#474d52'),sel:new T.MeshBasicMaterial({color:'#ffb300'}),win:new T.MeshBasicMaterial({color:'#f7fbff'}),pane:m('#dfe3e5',.9,0)};M.red.emissive=new T.Color('#4a0000');
+ const cy=(a,b,h,n=20)=>new T.CylinderGeometry(a,b,h,n);
+ const Gm={cap:cy(.4,.43,.5,8),fl:cy(.56,.56,.17,24),low:cy(.43,.3,.46,8),nut:cy(.17,.17,.24,6),bar:cy(.05,.05,.44,8),stem:cy(.07,.07,.26,8),p1:cy(.17,.17,1),cup:cy(.23,.23,.32),tee:cy(.31,.31,.5),face:new T.PlaneGeometry(.52,.2),tag:new T.PlaneGeometry(1.06,1.06),ring:new T.TorusGeometry(.72,.055,8,36),hit:new T.BoxGeometry(1.2,3.6,1.2)};
+ return W3={T,r,sc,M,Gm,cam:new T.PerspectiveCamera(32,1,.1,200),g:null,u:{},yaw:-.12,pit:.06,z:1,cx:0,cy:0}}
+function wipe(){const g=W3.g;if(!g)return;W3.sc.remove(g);g.traverse(o=>{if(o.userData.own){o.geometry?.dispose?.()}if(o.userData.tex){o.material.map.dispose();o.material.dispose()}});W3.u={}}
+function build(k){const{T,M,Gm}=W3,L=lay(k),g=new T.Group();wipe();W3.g=g;W3.sc.add(g);
+ const add=(ge,ma,x,y,z,to=g)=>{const o=new T.Mesh(ge,ma);o.position.set(x,y,z);to.add(o);return o},pipe=(x,y0,y1,z,rad,to,ma=M.pipe)=>{const o=add(Gm.p1,ma,x,(y0+y1)/2,z,to);o.scale.set(rad/.17,y1-y0,rad/.17);return o},own=o=>(o.userData.own=true,o);
+ const rows=[L.o.slice(0,L.t),L.o.slice(L.t)],n=Math.max(rows[0].length,rows[1].length,6),sp=1.2,w=(n-1)*sp,two=rows[1].length>0;W3.w=w+3.2;W3.y0=two?-5.6:-1;W3.y1=6.6;
+ own(add(new T.BoxGeometry(w+14,24,.2),M.wall,0,0,-2.5));own(add(new T.PlaneGeometry(w*.42,4.4),M.win,0,4.6,-2.39));
+ for(const y of[6.1,two?1.35:.9])own(add(new T.BoxGeometry(w+2.2,.24,.12),M.rail,0,y,y>5?-.3:-1.75));
+ rows.forEach((row,i)=>{if(!row.length)return;const z=i?-1.25:0,hy=i?-5:0,my=hy+2.55,s=i?sp*.94:sp,x0=-(row.length-1)*s/2,xe=x0+(row.length-1)*s,xl=x0-2.1;
+  const hd=own(add(new T.CylinderGeometry(.27,.27,xe-xl+4,20),M.pipe,(xe+xl-4)/2,hy,z));hd.rotation.z=Math.PI/2;add(Gm.tee,M.pipe,xe,hy,z);
+  add(Gm.cup,M.brass,xl+.7,hy+.42,z).scale.set(1.3,2.2,1.3);add(Gm.bar,M.brass,xl+.7,hy+.85,z);const wh=own(add(new T.TorusGeometry(.42,.08,8,24),M.wheel,xl+.7,hy+1.05,z));wh.rotation.x=Math.PI/2;for(const a of[0,1]){const q=add(Gm.bar,M.wheel,xl+.7,hy+1.05,z);q.scale.y=1.8;q.rotation.z=Math.PI/2;q.rotation.y=a*Math.PI/2}
+  row.forEach((name,j)=>{const x=x0+j*s,q=new T.Group(),a={q,body:[],pipes:[],name};g.add(q);W3.u[name]=a;
+   for(const e of[-.42,.42]){const b=add(Gm.tee,M.brown,x+e*s,hy,z,q);b.rotation.z=Math.PI/2;b.scale.set(1,.2,1)}
+   a.pipes.push(pipe(x,hy,my-1.35,z,.2,q),pipe(x,my+1.35,i?6.6:6.6,z,.2,q));pipe(x,my-1.4,my+1.4,z,.1,q,M.dark);
+   add(Gm.cup,M.pipe,x,hy+.95,z,q);add(Gm.cup,M.pipe,x,my+1.5,z,q);
+   a.body.push(add(Gm.cap,M.blue,x,my+.3,z,q),add(Gm.fl,M.blue,x,my,z,q),add(Gm.low,M.blue,x,my-.29,z,q));a.body[0].rotation.y=a.body[2].rotation.y=Math.PI/8;
+   for(const v of[-1,1]){add(Gm.nut,M.dark,x,my+v*.66,z,q);const st=add(Gm.stem,M.dark,x,my+v*1.02,z+.2,q);st.rotation.x=Math.PI/2;const b=add(Gm.bar,M.dark,x,my+v*1.02,z+.36,q);b.rotation.z=.9+j*.7}
+   const tx=(ge,W,H,y,dz)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;const o=add(ge,new T.MeshBasicMaterial({map:t}),x,y,z+dz,q);o.userData.tex=1;return{c,t}};
+   a.face=tx(Gm.face,130,50,my+.33,.43);a.tag=tx(Gm.tag,160,160,i?hy+1.05:my+2.55,.28);
+   a.ring=add(Gm.ring,M.sel,x,my,z,q);a.ring.rotation.x=Math.PI/2;a.ring.visible=false;
+   const h=add(Gm.hit,M.dark,x,i?my-.5:my+.7,z,q);if(!i)h.scale.y=1.15;h.visible=false;h.userData.unit=name})});
+ built=k+'|'+L.o.join()+'|'+L.t;W3.z=1;W3.cx=W3.cy=0}
+function paint(){const{M}=W3;for(const n in W3.u){const a=W3.u[n],u=by[n],x=rec(u),lk=leak(u),st=lk?'lk':!x?'no':needs(u,x)?'ck':'ok',num=x?.r!=null?String(x.r):'',k=[st,num,prev(u),x?.st,sel===n,ed?.pick===n].join();a.ring.visible=sel===n||ed?.pick===n;if(a.k===k)continue;a.k=k;
+  a.body.forEach(o=>o.material=lk?M.red:M.blue);a.pipes.forEach(o=>o.material=lk?M.pred:M.pipe);
+  let c=a.face.c.getContext('2d');c.fillStyle='#0c1013';c.fillRect(0,0,130,50);c.fillStyle=num?'#fff':'#8b949b';c.font='700 38px "Barlow Semi Condensed",Arial';c.textAlign='center';c.textBaseline='middle';c.fillText((num||String(prev(u)??'')).padStart(5,'0'),65,27);a.face.t.needsUpdate=true;
+  c=a.tag.c.getContext('2d');c.fillStyle={lk:'#e5322b',no:'#ffffff',ck:'#f5c96b',ok:'#a9e5bd'}[st];c.fillRect(0,0,160,160);c.strokeStyle='#14212b';c.lineWidth=5;c.strokeRect(2,2,156,156);c.fillStyle=lk?'#fff':'#14212b';c.textAlign='center';c.textBaseline='middle';c.font='700 82px "Barlow Semi Condensed",Arial';c.fillText(n.split('-')[2],80,62,146);c.font='700 38px "Barlow Semi Condensed",Arial';c.fillText(lk?'LEAK':num||(x?'no read':'–'),80,126,146);a.tag.t.needsUpdate=true}}
+function draw(){if(!W3?.g||V!=='visual')return;const{r,cam}=W3,b=$('stage'),w=b.clientWidth,h=b.clientHeight;if(!w)return;const q=r.getSize(new W3.T.Vector2());if(q.x!==w||q.y!==h)r.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(cam.fov*Math.PI/360),H=W3.y1-W3.y0,d=Math.max(H/2/t,W3.w/2/t/cam.aspect)*1.04/W3.z,lim=1-1/Math.max(1,W3.z);W3.cx=Math.max(-W3.w/2*lim,Math.min(W3.w/2*lim,W3.cx));W3.cy=Math.max(-H/2*lim,Math.min(H/2*lim,W3.cy));const y=(W3.y0+W3.y1)/2+W3.cy;W3.d=d;cam.position.set(W3.cx+d*Math.sin(W3.yaw)*Math.cos(W3.pit),y+d*Math.sin(W3.pit),d*Math.cos(W3.yaw)*Math.cos(W3.pit));cam.lookAt(W3.cx,y,0);cam.updateProjectionMatrix();r.render(W3.sc,cam);$('cvs').style.touchAction=W3.z>1.2?'none':'pan-y'}
+async function visual(){if(!vk||!units(vk).length)vk=S.floor;if(!$('vf').options.length||$('vf').options.length!==F.length)$('vf').innerHTML=F.map(f=>`<option value="${esc(f.k)}"></option>`).join('');[...$('vf').options].forEach((o,i)=>{const n=F[i].a.filter(leak).length;o.textContent='Block '+F[i].b+', floor '+F[i].k.slice(2)+(n?' ('+n+' leaking)':'')});$('vf').value=vk;
+ const a=units(vk),all=U.filter(leak);$('vsum').textContent=a.filter(u=>rec(u)).length+' of '+a.length+' read';$('lkt').textContent=all.length?all.length+' leaking meters to replace':'No leaking meters';$('lks').innerHTML=all.map(u=>`<button data-lk="${esc(u.u)}">${esc(u.u)}</button>`).join('');detail();ebox();
+ if(!W3){if(vload)return;vload=true;try{await threeLib();await document.fonts?.ready;world();$('vmsg').hidden=true}catch(e){$('vmsg').textContent='The 3D view could not open on this phone or connection. The leaking list below still works.';vload=false;W3=null;return}vload=false}
+ const L=lay(vk);if(built!==vk+'|'+L.o.join()+'|'+L.t)build(vk);paint();draw()}
+function detail(){const d=$('det'),u=by[sel];d.hidden=!u;$('v3').className=u?'two':'';if(!u){draw();return}const x=rec(u),lk=leak(u),us=usage(u),hs=[];for(let p=S.period;p>='2026-10'&&hs.length<6;p=step(p,-1))hs.push(p);
+ const st=!x?'Not read yet':x.r==null?'Cannot read':x.set?'Settled':needs(u,x)?'Needs a check':'Read';
+ d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="font-size:32px">${esc(u.u)}</h3><button data-c aria-label="Close details">Close</button></div>${lk?`<p class="lk">Leaking. Replace this meter.${lk.at?` Reported by ${esc(lk.by)}, ${esc(lk.at)}.`:' Marked in the November list.'}${lk.note?' '+esc(lk.note):''}</p>`:''}
+ <dl><dt>Owner</dt><dd>${esc(u.o.replace(/\n/g,', '))}</dd><dt>Meter no.</dt><dd>${esc(meter(u))}</dd><dt>Location</dt><dd>Block ${esc(u.b)}, floor ${esc(u.f)}</dd><dt>Status</dt><dd>${st}</dd><dt>Last reading</dt><dd>${prev(u)??'–'}</dd><dt>${lab(S.period)} reading</dt><dd>${x?.r??'–'}</dd><dt>Usage</dt><dd>${us==null?'–':us+' m³'}</dd>${x?`<dt>Read by</dt><dd>${esc(x.by)}, ${esc(x.at)}</dd>${why(u,x)?`<dt>Remark</dt><dd>${esc(why(u,x))}</dd>`:''}`:''}${u.note?`<dt>Note</dt><dd>${esc(u.note)}</dd>`:''}</dl>
+ <table><thead><tr><th>Month</th><th>Reading</th><th>Usage (m³)</th></tr></thead><tbody>${hs.map(p=>`<tr><td>${lab(p)}</td><td>${val(u,p)??'–'}</td><td>${usage(u,p)??'–'}</td></tr>`).join('')}</tbody></table>
+ <div class="row"><button class="go" data-r>${x?'Change reading':'Enter reading'}</button><button data-n>Meter replaced</button>${lk?'<button data-l="0">Not leaking</button>':'<button data-l="1" class="bad">Report leaking</button>'}</div>`;draw()}
+$('det').onclick=e=>{const b=e.target.closest('button'),u=by[sel];if(!b||!u)return;const d=b.dataset;if('c'in d){sel=null;visual()}else if('r'in d){open(u);go('read')}else if('n'in d){open(u);go('read');mode='new';warn()}
+ else if(d.l==='1')askYes('Report '+u.u+' as leaking?','The meter turns red for everyone until it is replaced.','Yes, leaking',n=>{leakSet(u,true,n);toast(u.u+' reported as leaking',1)},{red:1,note:1});
+ else if(d.l==='0')askYes(u.u+' is not leaking?','The red mark will be removed. The report stays in the Google Sheet.','Yes, remove',n=>{leakSet(u,false,n);toast(u.u+' is no longer marked as leaking',1)},{note:1})};
+function setV(k,s=null){if(ed)return toast('Save or cancel the positions first',1);vk=k;sel=s;visual()}
+$('vf').onchange=e=>{setV(e.target.value);$('vf').value=vk};const vm=n=>setV(F[(F.findIndex(f=>f.k===vk)+n+F.length)%F.length].k);$('vprev').onclick=()=>vm(-1);$('vnext').onclick=()=>vm(1);
+$('lks').onclick=e=>{const u=by[e.target.dataset.lk];if(u){setV(u.b+'-'+u.f,u.u);$(innerWidth<=860?'stage':'v-visual').scrollIntoView()}};
+/* admin: match the drawing to the real riser */
+function ebox(){const b=$('ebox');b.hidden=!ed;$('vedit').hidden=!!ed||me?.role!=='admin';if(!ed)return;b.innerHTML=`<h3>Change positions on ${esc(ed.k)}</h3><p>${ed.pick?esc(ed.pick)+' chosen. Tap the meter to swap it with.':'Tap two meters to swap their places.'}</p><div class="row" style="margin-bottom:10px"><span>Meters in the top row</span><button data-t="-1" aria-label="Fewer in top row">−</button><b>${ed.t}</b><button data-t="1" aria-label="More in top row">+</button></div><div class="row"><button class="go" data-s>Save positions</button><button data-x>Cancel</button></div>`}
+$('vedit').onclick=()=>{sel=null;ed={k:vk,...lay(vk),pick:''};visual()};
+$('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||!ed)return;if(b.dataset.t){ed.t=Math.max(1,Math.min(ed.o.length,ed.t+ +b.dataset.t));visual()}else if('x'in b.dataset){ed=null;visual()}else{b.disabled=true;const v={f:ed.k,o:ed.o,t:ed.t};try{await call('layout',v);(S.lay??={})[v.f]={o:v.o,t:v.t};keep();ed=null;visual();toast('Positions saved for '+v.f,1)}catch(x){b.disabled=false;toast('Positions were not saved. Check the connection.',1)}}};
+function pick(ev){const r=$('cvs').getBoundingClientRect(),T=W3.T,c=new T.Raycaster();c.setFromCamera(new T.Vector2((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2),W3.cam);const hs=[];W3.g.traverse(o=>o.userData.unit&&hs.push(o));const h=c.intersectObjects(hs)[0]?.object.userData.unit;
+ if(ed){if(!h)return;if(!ed.pick)ed.pick=h;else{const a=ed.o.indexOf(ed.pick),b=ed.o.indexOf(h);[ed.o[a],ed.o[b]]=[ed.o[b],ed.o[a]];ed.pick=''}}else sel=h||null;visual();if(sel&&innerWidth<=860)$('stage').scrollIntoView({block:'start'})}
+{const P=new Map();let mv=0,pd=0;const c=$('cvs'),mid=()=>{const a=[...P.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
+ const pan=(dx,dy)=>{const k=2*W3.d*Math.tan(W3.cam.fov*Math.PI/360)/$('stage').clientHeight;W3.cx-=dx*k;W3.cy+=dy*k};
+ c.onpointerdown=e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);if(P.size===1)mv=0;if(P.size===2){pd=mid();mv=99}};
+ c.onpointermove=e=>{const p=P.get(e.pointerId);if(!p||!W3?.g)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);if(P.size===2){const m=mid();W3.z=Math.max(1,Math.min(6,W3.z*m.d/(pd.d||1)));pan(m.x-pd.x,m.y-pd.y);pd=m}else if(mv>6){if(W3.z>1.2)pan(dx,dy);else{W3.yaw=Math.max(-1,Math.min(1,W3.yaw-dx*.006));if(e.pointerType==='mouse')W3.pit=Math.max(-.3,Math.min(.6,W3.pit+dy*.004))}}draw()};
+ c.onpointerup=e=>{const had=P.delete(e.pointerId);if(had&&mv<=6&&!P.size&&W3?.g)pick(e)};c.onpointercancel=e=>P.delete(e.pointerId);
+ c.onwheel=e=>{if(!W3?.g)return;e.preventDefault();W3.z=Math.max(1,Math.min(6,W3.z*(e.deltaY<0?1.12:.89)));draw()};
+ $('zoom').onclick=e=>{const z=e.target.dataset.z;if(!z||!W3?.g)return;if(+z){if(W3.z===1&&sel&&W3.u[sel]){const q=W3.u[sel].body[1].position;W3.cx=q.x;W3.cy=q.y-(W3.y0+W3.y1)/2}W3.z=Math.max(1,Math.min(6,W3.z*z))}else{W3.z=1;W3.cx=W3.cy=0;W3.yaw=-.12;W3.pit=.06}draw()};
+ const vro=new ResizeObserver(draw);vro.observe($('stage'))}
+
 /* views */
-function view(soft){if(!U.length)return;const h=V;for(const v of['read','floors','review','export'])$('v-'+v).hidden=v!==h;document.querySelectorAll('nav a').forEach(a=>a.dataset.v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(h==='read'){if(soft===true){if(!mode){$('prev').textContent=prev(cur);face()}list()}else read()}else if(h==='floors')floors();else if(h==='review'){if(!(soft===true&&$('rlist').contains(document.activeElement)))review()}else exp()}
+function view(soft){if(!U.length)return;const h=V;for(const v of['read','floors','visual','review','export'])$('v-'+v).hidden=v!==h;document.querySelectorAll('nav a').forEach(a=>a.dataset.v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h==='read'){if(soft===true){if(!mode){$('prev').textContent=prev(cur);face()}list()}else read()}else if(h==='floors')floors();else if(h==='visual')visual();else if(h==='review'){if(!(soft===true&&$('rlist').contains(document.activeElement)))review()}else exp()}
 const go=v=>{V=v;view();scrollTo(0,0)};
 document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v){e.preventDefault();go(v)}};
 $('period').innerHTML=months.map(p=>`<option value="${p}">${lab(p)}</option>`).join('');$('period').value=S.period;$('period').onchange=e=>{S.period=e.target.value;keep();goF(S.floor);view()};
@@ -178,10 +278,10 @@ $('who').value=S.who;$('who').onchange=e=>{S.who=e.target.value;keep()};
 const TK={get:()=>{try{return JSON.parse(localStorage.wmt||'null')}catch(e){return null}},set:v=>{try{v?localStorage.wmt=JSON.stringify(v):localStorage.removeItem('wmt')}catch(e){}}};
 function ask(m){TK.set(null);me=null;$('app').hidden=true;$('login').hidden=false;$('pin').hidden=$('lgo').hidden=false;$('lgo').disabled=false;$('pin').value='';$('lmsg').textContent=m;$('pin').focus()}
 async function boot(){$('lmsg').textContent='Loading units…';let o;try{o=await call('boot')}catch(e){if(e.error!=='AUTH')ask(e.error||'No connection. Try again.');return}
- let old={};try{old=JSON.parse(localStorage[LK()]||'{}')}catch(e){}S={recs:{},pend:{},who:'',floor:'A-05',period:'',...old};if(!months.includes(S.period))S.period=last;merge(o.recs,[]);online=true;
+ let old={};try{old=JSON.parse(localStorage[LK()]||'{}')}catch(e){}S={recs:{},pend:{},who:'',floor:'A-05',period:'',...old};if(!months.includes(S.period))S.period=last;merge(o.recs,[]);extra(o);online=true;
  names=o.names||[me.name];U=o.units;F=[];by={};for(const u of U){by[u.u]=u;const k=u.b+'-'+u.f;let f=F.find(f=>f.k===k);if(!f)F.push(f={k,b:u.b,a:[]});f.a.push(u)}
  const tech=me.role!=='admin';if(tech)S.who=me.name;$('who').innerHTML=tech?`<option>${esc(me.name)}</option>`:['',...names,'Others'].map(n=>`<option value="${esc(n)}">${esc(n||'Read by…')}</option>`).join('');$('who').value=S.who;$('who').disabled=tech;
- document.querySelectorAll('[data-v=review],[data-v=export]').forEach(a=>a.hidden=tech);V='read';$('period').value=S.period;
+ document.querySelectorAll('[data-v=review],[data-v=export],#vedit').forEach(a=>a.hidden=tech);sel=null;ed=null;V='read';$('period').value=S.period;
  $('floor').innerHTML=F.map(f=>`<option value="${esc(f.k)}">Block ${esc(f.b)}, floor ${esc(f.k.slice(2))}</option>`).join('');if(!units(S.floor).length)S.floor=F[0].k;const want=Q.unit&&by[Q.unit],fk=F.find(f=>f.k===Q.floor);if(fk)S.floor=fk.k;Q={};const a=units(S.floor);open(want||a.find(u=>!rec(u))||a[0]);nov();$('login').hidden=true;$('app').hidden=false;status();view();flush()}
 $('login').onsubmit=async e=>{e.preventDefault();const pin=$('pin').value.trim();if(!pin)return;$('lgo').disabled=true;$('lmsg').textContent='Signing in…';try{me=await call('login',{pin});TK.set(me);await boot()}catch(x){ask(x.error||'No connection. Try again.')}};
 $('out').onclick=()=>{scanOn=false;camOff();ask(Object.keys(S.pend).length?'Signed out. Unsent readings are kept on this phone for '+me.name+'.':'Enter your PIN.')};
